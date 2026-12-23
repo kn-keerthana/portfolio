@@ -1,0 +1,65 @@
+@import '@fontsource-variable/anybody/wdth.css';
+@import '@fontsource-variable/piazzolla/wght.css';
+@import '@fontsource-variable/piazzolla/wght-italic.css';
+
+:root {
+  --night: #0a1020;
+  --ink: #111a32;
+  --fold: #1b2645;
+  --slate: #3f4c70;
+  --steel: #93a0c2;
+  --silver: #d0d5e3;
+  --lavender: #aea9d3;
+  --paper: #d3d7e3;
+  --press: #10172b;
+
+  --display: 'Anybody Variable', 'Arial Narrow', sans-serif;
+  --text: 'Piazzolla Variable', Georgia, serif;
+
+  --s-0: clamp(1.05rem, 1rem + 0.22vw, 1.2rem);
+  --s-1: clamp(1.18rem, 1.06rem + 0.5vw, 1.5rem);
+  --s-2: clamp(1.4rem, 1.2rem + 0.9vw, 2rem);
+  --s-3: clamp(2rem, 1.5rem + 2.2vw, 3.5rem);
+
+  --edge: clamp(1.1rem, 4vw, 4rem);
+  --bar: 46px;
+  --turn: cubic-bezier(0.6, 0.02, 0.12, 1);
+  --settle: cubic-bezier(0.16, 0.9, 0.24, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+/* Past about 1780px wide, everything set in rem grows with the window. */
+html { font-size: max(100%, 0.9vw); overflow-x: clip; background: var(--night); color-scheme: dark; -webkit-text-size-adjust: 100%; }
+body {
+  font: 430 var(--s-0) / 1.55 var(--text); color: var(--silver); background: var(--night);
+  -webkit-font-smoothing: antialiased; overflow-x: clip; transition: background-color 0.7s;
+}
+/* Laid-paper lines: very fine, very faint, across the whole site. */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgb(147 160 194 / 0.035) 0 1px, transparent 1px 5px);
+}
+h1, h2, h3 { font: inherit; }
+p { text-wrap: pretty; }
+a { color: inherit; }
+button, input, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+ul, ol { list-style: none; padding: 0; }
+img, svg, canvas { display: block; max-width: 100%; }
+:focus-visible { outline: 2px solid var(--lavender); outline-offset: 4px; }
+::selection { background: var(--lavender); color: var(--night); }
+
+.display { font-family: var(--display); font-weight: 820; line-height: 0.86; font-variation-settings: 'wdth' var(--w, 100); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* A text link that behaves like type on a fold: it opens up when touched. */
+.stretch {
+  display: inline-block; font-family: var(--display); font-weight: 640; font-size: var(--s-1); line-height: 1.2; text-decoration: none;
+  font-variation-settings: 'wdth' 62; border-bottom: 2px solid var(--slate); padding: 0.35em 0 0.3em;
+  transition: font-variation-settings 0.5s var(--settle), border-color 0.3s;
+}
+.stretch:hover, .stretch:focus-visible { font-variation-settings: 'wdth' 88; border-color: var(--lavender); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation-duration: 0.01ms !important; }
+}

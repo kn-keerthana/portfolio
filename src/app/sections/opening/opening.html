@@ -1,0 +1,45 @@
+<section #track class="track" [style.height.px]="trackHeight()" aria-label="Introduction and resume">
+  <div id="top" class="mark" style="top: 0"></div>
+  <div id="resume" class="mark" [style.top.px]="foldLength()"><h2 class="sr">Resume</h2></div>
+  <div id="contact" class="mark" [style.top.px]="foldLength() + sheetLength() + endLength() - 1"><h2 class="sr">Contact</h2></div>
+
+  <div #stage class="stage" [class.flat]="flat()" [class.sheet]="onSheet()">
+    <canvas #canvas aria-hidden="true" [attr.data-cursor]="dragging() ? '' : 'Drag'" [class.dragging]="dragging()" (pointerdown)="grab($event)"></canvas>
+
+    <div class="links" [class.live]="onSheet()" [attr.inert]="onSheet() ? null : ''">
+      @for (l of links(); track l.panel + l.href) { <a #anchor [href]="l.href" [attr.target]="l.out ? '_blank' : null" [attr.rel]="l.out ? 'noopener' : null" [attr.aria-label]="l.label"></a> }
+    </div>
+
+    <h1 class="sr">{{ profile.name }}</h1>
+    <div class="page" aria-hidden="true" (pointerdown)="press(true)" (pointerup)="press(false)" (pointerleave)="press(false)" (pointercancel)="press(false)">
+      @for (l of letters; track $index) { <div #strip class="strip"></div> }
+      <svg class="type">@for (l of letters; track $index) { <text #glyph text-anchor="middle">{{ l }}</text> }</svg>
+    </div>
+
+    <div #low class="low">
+      <p class="display initials" aria-hidden="true">{{ rest }}</p>
+      <p class="who">{{ profile.hello }}</p>
+      @if (profile.photo) { <img class="photo" [src]="profile.photo" [alt]="'Portrait of ' + profile.name" /> }
+      <button type="button" class="scroll" aria-label="Scroll to the resume" (click)="nav.go('resume')">Scroll<i aria-hidden="true"></i></button>
+    </div>
+
+    <div class="aside index" [attr.inert]="onSheet() ? null : ''">
+      @for (p of panels; track p.id; let i = $index) {
+        <button type="button" [class.on]="panel() === i" [attr.aria-current]="panel() === i ? 'true' : null" (click)="goPanel(i)">{{ p.label }}</button>
+      }
+    </div>
+    <div class="aside take" [attr.inert]="onSheet() ? null : ''">
+      <a class="stretch" appMagnet [href]="profile.resumeFile" download>Download resume</a>
+      <button type="button" class="stretch" appMagnet (click)="openPlain()">Read as text</button>
+    </div>
+  </div>
+</section>
+
+@if (failed()) { <div class="fallback"><app-resume-text /></div> }
+
+<dialog #plain aria-label="Resume as text" (click)="closePlain($event)">
+  <div class="inner">
+    <button type="button" class="stretch close" (click)="closePlain()">Close</button>
+    <app-resume-text />
+  </div>
+</dialog>

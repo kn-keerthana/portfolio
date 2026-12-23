@@ -1,0 +1,75 @@
+.track { position: relative; }
+.mark { position: absolute; height: 1px; width: 1px; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; user-select: none; cursor: grab; }
+canvas.dragging { cursor: grabbing; }
+
+/* Anchors laid over the links printed on the paper. */
+.links { display: none; } .links.live { display: block; }
+.links a { position: absolute; left: 0; top: 0; visibility: hidden; transition: background 0.2s; }
+.links a:hover { background: rgb(98 114 232 / 0.22); } .links a:focus-visible { outline-color: #3d47a8; outline-offset: 2px; }
+
+.page { position: absolute; inset: 0; opacity: var(--solid, 1); touch-action: pan-y; user-select: none; }
+.sheet .page { visibility: hidden; }
+.strip {
+  position: absolute; left: 0; top: 0; transform-origin: 50% 50%; will-change: transform, width;
+  --paper-now: calc(var(--turned, 0) * 100%);
+  background: color-mix(in oklab, #d3d7e3 var(--paper-now), #101930);
+}
+.strip::after { content: ''; position: absolute; inset: 0; opacity: calc(0.35 + var(--shade, 0) * 0.65); background: linear-gradient(90deg, rgb(5 8 20 / 0.62), rgb(5 8 20 / 0) 85%, rgb(190 200 235 / 0.1)); }
+.strip:nth-of-type(even)::after { background: linear-gradient(90deg, rgb(190 200 235 / 0.17), rgb(190 200 235 / 0) 30%, rgb(5 8 20 / 0.5)); }
+.type { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.type text { font-family: var(--display); font-weight: 820; fill: color-mix(in oklab, #10172b calc(var(--turned, 0) * 100%), #d0d5e3); }
+.type text:nth-child(4n + 2) { fill: color-mix(in oklab, #10172b calc(var(--turned, 0) * 100%), #aeb6cf); }
+.type text:nth-child(4n + 3) { fill: color-mix(in oklab, #10172b calc(var(--turned, 0) * 100%), #b9b5da); }
+
+.low {
+  position: absolute; left: 0; right: 0; padding: 0 var(--edge); pointer-events: none;
+  display: grid; grid-template-columns: auto 1fr auto auto; column-gap: clamp(1.2rem, 3vw, 3.5rem); align-items: start; opacity: 0; transition: opacity 0.7s 0.1s;
+}
+.flat .low { opacity: var(--low, 1); }
+.low button { pointer-events: auto; }
+.stage:not(.flat) .low button { pointer-events: none; }
+.initials { grid-column: 1; font-size: clamp(3rem, 11vw, 13rem); --w: 150; line-height: 0.74; padding-top: 0.06em; margin-left: -0.04em; color: var(--steel); }
+.who { grid-column: 2; font-size: var(--s-2); line-height: 1.24; font-weight: 400; max-width: 27ch; }
+.photo { grid-column: 3; aspect-ratio: 401 / 523; object-fit: cover; width: clamp(130px, 12vw, 17rem); }
+.scroll { grid-column: 4; justify-self: end; display: grid; justify-items: center; gap: 0.7rem; font-size: var(--s-1); }
+.scroll i { position: relative; width: 2px; height: 3.6rem; background: var(--slate); overflow: hidden; }
+.scroll i::after { content: ''; position: absolute; inset: 0; background: var(--silver); animation: fall 2.2s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
+@keyframes fall { 0% { transform: translateY(-100%); } 55%, 100% { transform: translateY(100%); } }
+
+.aside { position: absolute; top: 9vh; opacity: 0; transition: opacity 0.5s; }
+.sheet .aside { opacity: 1; }
+.index { left: var(--edge); display: grid; gap: 0.35rem; justify-items: start; }
+.index button { position: relative; font: 420 var(--s-1)/1.5 var(--text); color: var(--steel); transition: color 0.3s, translate 0.5s var(--settle); }
+.index button::before { content: ''; position: absolute; left: -1.9rem; top: 0.76em; width: 1.3rem; height: 2px; background: var(--silver); scale: 0 1; transform-origin: 0 50%; transition: scale 0.5s var(--settle); }
+.index button:hover { color: var(--silver); }
+.index .on { color: #eef0f8; translate: 1.9rem 0; } .index .on::before { scale: 1; }
+.take { right: var(--edge); display: grid; gap: 0.7rem; justify-items: end; }
+.take .stretch { font: 420 var(--s-1)/1.3 var(--text); }
+
+dialog { width: min(46rem, 100%); max-height: 92dvh; margin: auto; border: 0; padding: 0; background: var(--paper); color: var(--press); }
+dialog::backdrop { background: rgb(6 10 22 / 0.8); }
+.inner { padding: clamp(1.4rem, 5vw, 4rem); }
+.close { float: right; border-color: var(--press); }
+.fallback { background: var(--paper); padding: clamp(1.4rem, 5vw, 4rem); margin: 0 auto 4rem; max-width: 46rem; }
+
+@media (max-width: 1100px), (max-height: 520px) {
+  .index { display: none; }
+  /* A strip of its own under the sheet, so the buttons never sit on the text. */
+  .take { left: 0; right: 0; top: auto; bottom: 0; height: calc(var(--bar) + 52px); padding-bottom: var(--bar); display: flex; align-items: center; justify-content: center; gap: 2.4rem;
+    /* Not fully opaque on purpose: Chrome otherwise crops the 3D canvas behind it at the wrong edge. */
+    background: rgb(10 16 32 / 0.985); }
+  .take .stretch { font-size: 1.1rem; padding: 0.2em 0 0.15em; }
+}
+@media (max-width: 1100px) {
+  .low { grid-template-columns: 1fr auto; gap: 1.2rem 2rem; }
+  .initials { grid-column: 1; justify-self: start; font-size: 13vw; --w: 120; }
+  .initials { grid-row: 1; }
+  .photo { grid-column: 2; grid-row: 1 / 3; width: clamp(110px, 32vw, 210px); }
+  .scroll { grid-column: 1; grid-row: 2; justify-self: start; align-self: end; } .scroll i { height: 2.4rem; }
+  .who { grid-column: 1 / -1; grid-row: 3; max-width: 34ch; }
+}
+@media (max-height: 520px) {
+  .low { grid-template-columns: auto 1fr auto auto; gap: 1.6rem; } .photo { grid-column: 3; grid-row: 1; width: 82px; } .initials { grid-column: 1; font-size: 4.4rem; } .who { grid-column: 2; grid-row: 1; font-size: 1.1rem; } .scroll { grid-column: 4; grid-row: 1; } .scroll i { height: 1.6rem; }
+}
